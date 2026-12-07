@@ -42,7 +42,7 @@ Settings use a Preferences DataStore named `instant_quiz_settings` with keys for
 
 - Room and DataStore use their own dispatchers.
 - Network calls and audio export run on `Dispatchers.IO`.
-- Compose collects state with `collectAsStateWithLifecycle`.
+- Compose collects state with `collectAsState` from the Compose runtime.
 - The capture service records on an IO coroutine scope and publishes `AudioRingBuffer.isRecording` and `bufferMs`.
 
 ## Language and dates
