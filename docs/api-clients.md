@@ -42,6 +42,10 @@ Body:
 
 The client accepts string content or an array of text parts and returns the concatenated text. It also strips a trailing `[CLASS_TITLE: ...]` marker and exposes the title separately.
 
+## Transport security
+
+Public endpoints use HTTPS. The network security config permits cleartext only for the self-hosted VPS address declared in `res/xml/network_security_config.xml`, so an OpenAI-compatible server without TLS can still be configured explicitly.
+
 ## Image preparation
 
 `ImageStore.toDataUrl`:
