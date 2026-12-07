@@ -54,7 +54,8 @@ The reviewer must verify:
 - `docs/` matches the implementation.
 - `./scripts/audit.sh` passes.
 - The latest GitHub Actions run is green and the APK artifact was downloaded to `./dist/`; the reviewer must reject any local Gradle build used as proof.
-- No secrets, API keys or personal data committed.
+- Debug and release APKs are signed with the same project keystore supplied through GitHub Actions secrets, so either variant can update the other.
+- No secrets, API keys, keystores or personal data committed.
 
 Output exactly `APPROVED` or `CHANGES_REQUESTED` with `file:line` citations.
 
