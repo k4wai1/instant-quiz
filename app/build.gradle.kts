@@ -4,6 +4,12 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+val signingKeystore = System.getenv("IQ_KEYSTORE_PATH")
+val signingStorePassword = System.getenv("IQ_KEYSTORE_PASSWORD")
+val signingKeyAlias = System.getenv("IQ_KEY_ALIAS")
+val signingKeyPassword = System.getenv("IQ_KEY_PASSWORD")
+val hasStableSigning = listOf(signingKeystore, signingStorePassword, signingKeyAlias, signingKeyPassword).all { !it.isNullOrBlank() }
+
 android {
     namespace = "io.github.k4wai1.instantquiz"
     compileSdk = 34
@@ -18,13 +24,30 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
+    signingConfigs {
+        if (hasStableSigning) {
+            create("stable") {
+                storeFile = file(signingKeystore!!)
+                storePassword = signingStorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasStableSigning) {
+                signingConfig = signingConfigs.getByName("stable")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {
+            if (hasStableSigning) {
+                signingConfig = signingConfigs.getByName("stable")
+            }
             isMinifyEnabled = false
         }
     }

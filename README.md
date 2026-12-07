@@ -32,7 +32,7 @@ Instant Quiz is an ultra-lightweight, open-source Android assistant for fast cla
 
 ## Build
 
-Builds run on GitHub Actions and are published as workflow artifacts. Push a branch or run the workflow manually, then download the APK. Version tags (`v*`) additionally publish a GitHub Release with a debug APK and a release APK signed with the CI debug key:
+Builds run on GitHub Actions and are published as workflow artifacts. Push a branch or run the workflow manually, then download the APK. Version tags (`v*`) additionally publish a GitHub Release with a debug APK and a release APK, both signed with the same project key so they can update each other:
 
 ```bash
 gh run list --limit 1

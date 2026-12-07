@@ -28,7 +28,7 @@ Local Gradle builds are forbidden. The `remote-github-build` skill in `.opencode
 2. `gh run watch --exit-status` on the latest run.
 3. On failure, `gh run view --log-failed`, fix locally, amend and force-push.
 4. On success, `gh run download -D ./dist`.
-5. Normal builds produce workflow artifacts (3-day retention). Version tags (`v*`) publish a GitHub Release with both the debug APK and a release APK signed with the runner debug key, because no production keystore is stored in the repository.
+5. Normal builds produce workflow artifacts (3-day retention). Version tags (`v*`) publish a GitHub Release with both the debug and release APKs. Both variants are signed with the same keystore, stored only as repository secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`), so either variant can update the other and future releases keep the same signature.
 
 ## Audit
 

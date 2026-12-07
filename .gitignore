@@ -10,6 +10,8 @@ captures/
 *.apk
 *.aab
 *.keystore
+*.jks
 !debug.keystore
+signing.env
 app/release/
 dist/
