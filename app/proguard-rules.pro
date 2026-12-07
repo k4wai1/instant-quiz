@@ -1,0 +1,3 @@
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-keep class io.github.k4wai1.instantquiz.network.** { *; }

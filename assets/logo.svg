@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="neonRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CBA6F7" />
+      <stop offset="55%" stop-color="#89DCEB" />
+      <stop offset="100%" stop-color="#A6E3A1" />
+    </linearGradient>
+
+    <linearGradient id="neonQuestion" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#CBA6F7" />
+      <stop offset="100%" stop-color="#F38BA8" />
+    </linearGradient>
+
+    <radialGradient id="ambientBg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#CBA6F7" stop-opacity="0.14" />
+      <stop offset="65%" stop-color="#89DCEB" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#0D0E14" stop-opacity="0" />
+    </radialGradient>
+
+    <filter id="pastelGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blurSoft" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="11" result="blurWide" />
+      <feMerge>
+        <feMergeNode in="blurWide" />
+        <feMergeNode in="blurSoft" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#0D0E14" stroke="#262938" stroke-width="4" />
+  <circle cx="256" cy="256" r="220" fill="url(#ambientBg)" />
+
+  <circle cx="256" cy="256" r="178" fill="none" stroke="#89DCEB" stroke-width="3.5" stroke-opacity="0.35" stroke-dasharray="48 18 12 18" stroke-linecap="round" />
+
+  <g filter="url(#pastelGlow)">
+    <circle cx="256" cy="256" r="132" fill="#161822" stroke="url(#neonRing)" stroke-width="8" />
+
+    <circle cx="256" cy="256" r="116" fill="none" stroke="#262938" stroke-width="2" />
+
+    <path d="M 222 218 C 222 192, 290 192, 290 222 C 290 244, 256 248, 256 276" fill="none" stroke="url(#neonQuestion)" stroke-width="22" stroke-linecap="round" />
+    <circle cx="256" cy="314" r="13" fill="#A6E3A1" />
+  </g>
+</svg>

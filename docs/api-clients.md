@@ -1,0 +1,58 @@
+# API clients
+
+## Groq transcription
+
+`GroqTranscriptionClient` posts a multipart form to:
+
+```text
+POST https://api.groq.com/openai/v1/audio/transcriptions
+Authorization: Bearer <GROQ_KEY>
+```
+
+Fields:
+
+- `model`: default `whisper-large-v3-turbo`
+- `response_format`: `json`
+- `file`: the exported `.m4a`
+
+The client reads `text` from the JSON response and throws an `IOException` with the status code and a short body excerpt on failure.
+
+## Multimodal chat
+
+`DeepSeekChatClient` posts to `<baseUrl>/chat/completions` with `Content-Type: application/json` and a bearer token.
+
+Body:
+
+```json
+{
+  "model": "deepseek-chat",
+  "stream": false,
+  "reasoning_effort": "low",
+  "messages": [
+    { "role": "system", "content": "<system prompt>" },
+    { "role": "user", "content": [
+      { "type": "text", "text": "transcript or question" },
+      { "type": "image_url", "image_url": { "url": "data:image/jpeg;base64,..." } }
+    ]}
+  ]
+}
+```
+
+`reasoning_effort` is omitted when the setting is `none`.
+
+The client accepts string content or an array of text parts and returns the concatenated text. It also strips a trailing `[CLASS_TITLE: ...]` marker and exposes the title separately.
+
+## Image preparation
+
+`ImageStore.toDataUrl`:
+
+1. Reads image bounds and computes an `inSampleSize` so the decoded bitmap stays under 2560 px.
+2. Scales down to a maximum of 1280 px on the longest side.
+3. Compresses to JPEG at 80%.
+4. Base64-encodes without line wraps and prefixes `data:image/jpeg;base64,`.
+
+Images are copied into `filesDir/images/` when picked or captured.
+
+## Timeouts and errors
+
+A shared `OkHttpClient` uses 30-second connect and 180-second read/write timeouts. Non-2xx responses become `IOException` messages that the view model surfaces in a snackbar. Request bodies and keys are never logged.
