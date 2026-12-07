@@ -9,6 +9,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -165,7 +166,7 @@ fun InstantQuizRoot(
                 onWindow = viewModel::transcribe,
                 onCamera = onCamera,
                 onGallery = onGallery,
-                onClearImage = { viewModel.attachImage(null) },
+                onRemoveImage = viewModel::removeImage,
                 onSend = viewModel::sendText
             )
         }
@@ -192,7 +193,7 @@ private fun MainScaffold(
     onWindow: (Int) -> Unit,
     onCamera: () -> Unit,
     onGallery: () -> Unit,
-    onClearImage: () -> Unit,
+    onRemoveImage: (File) -> Unit,
     onSend: (String) -> Unit
 ) {
     Scaffold(
@@ -221,11 +222,11 @@ private fun MainScaffold(
             }
             RecorderPanel(state, onRecordToggle, onWindow)
             InputBar(
-                pendingImage = state.pendingImage,
+                pendingImages = state.pendingImages,
                 busy = state.busy,
                 onCamera = onCamera,
                 onGallery = onGallery,
-                onClearImage = onClearImage,
+                onRemoveImage = onRemoveImage,
                 onSend = onSend
             )
         }
@@ -321,6 +322,7 @@ private fun MessageBubble(message: ChatMessageEntity, language: String) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val accent = if (isUser) Lavender else Mint
+    val imagePaths = message.imagePaths.ifEmpty { listOfNotNull(message.imagePath) }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
@@ -342,14 +344,20 @@ private fun MessageBubble(message: ChatMessageEntity, language: String) {
                 )
                 Spacer(Modifier.height(2.dp))
             }
-            if (message.imagePath != null) {
-                LocalThumbnail(
-                    path = message.imagePath,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 160.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                )
+            if (imagePaths.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    imagePaths.forEach { path ->
+                        LocalThumbnail(
+                            path = path,
+                            modifier = Modifier
+                                .size(120.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                        )
+                    }
+                }
                 Spacer(Modifier.height(6.dp))
             }
             Text(text = message.content, color = TextPrimary, fontSize = 14.sp)
@@ -510,36 +518,51 @@ private fun formatDuration(ms: Long): String {
 
 @Composable
 private fun InputBar(
-    pendingImage: File?,
+    pendingImages: List<File>,
     busy: Boolean,
     onCamera: () -> Unit,
     onGallery: () -> Unit,
-    onClearImage: () -> Unit,
+    onRemoveImage: (File) -> Unit,
     onSend: (String) -> Unit
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     var menuOpen by remember { mutableStateOf(false) }
     Surface(color = QuizSurface) {
         Column(Modifier.padding(8.dp)) {
-            if (pendingImage != null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    LocalThumbnail(
-                        path = pendingImage.absolutePath,
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                    )
-                    Spacer(Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(R.string.image_attached),
-                        color = Mint,
-                        fontSize = 12.sp,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(onClick = onClearImage) {
-                        Icon(Icons.Default.Close, contentDescription = null, tint = TextSecondary)
+            if (pendingImages.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    pendingImages.forEach { file ->
+                        Box {
+                            LocalThumbnail(
+                                path = file.absolutePath,
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                            )
+                            IconButton(
+                                onClick = { onRemoveImage(file) },
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .align(Alignment.TopEnd)
+                                    .background(Background.copy(alpha = 0.75f), CircleShape)
+                            ) {
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.remove_image),
+                                    tint = TextPrimary,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                            }
+                        }
                     }
                 }
+                Spacer(Modifier.height(6.dp))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box {
@@ -581,17 +604,17 @@ private fun InputBar(
                 Spacer(Modifier.size(6.dp))
                 IconButton(
                     onClick = {
-                        if (text.isNotBlank()) {
+                        if (text.isNotBlank() || pendingImages.isNotEmpty()) {
                             onSend(text)
                             text = ""
                         }
                     },
-                    enabled = text.isNotBlank() && !busy
+                    enabled = (text.isNotBlank() || pendingImages.isNotEmpty()) && !busy
                 ) {
                     Icon(
                         Icons.Default.Send,
                         contentDescription = stringResource(R.string.send),
-                        tint = if (text.isNotBlank() && !busy) Mint else TextSecondary
+                        tint = if ((text.isNotBlank() || pendingImages.isNotEmpty()) && !busy) Mint else TextSecondary
                     )
                 }
             }

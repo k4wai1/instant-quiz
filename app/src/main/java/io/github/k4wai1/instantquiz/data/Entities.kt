@@ -34,5 +34,6 @@ data class ChatMessageEntity(
     val content: String,
     val audioWindowMinutes: Int?,
     val imagePath: String?,
+    val imagePaths: List<String> = emptyList(),
     val timestamp: Long
 )

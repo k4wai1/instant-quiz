@@ -2,12 +2,14 @@
 
 ## Groq transcription
 
-`GroqTranscriptionClient` posts a multipart form to:
+`GroqTranscriptionClient` posts a multipart form to `<groqBaseUrl>/audio/transcriptions`:
 
 ```text
 POST https://api.groq.com/openai/v1/audio/transcriptions
 Authorization: Bearer <GROQ_KEY>
 ```
+
+The base URL defaults to `https://api.groq.com/openai/v1` and is editable in Settings. Point it to an OpenAI-compatible proxy or gateway when the official endpoint is unreachable or geo-blocked.
 
 Fields:
 
@@ -32,6 +34,7 @@ Body:
     { "role": "system", "content": "<system prompt>" },
     { "role": "user", "content": [
       { "type": "text", "text": "transcript or question" },
+      { "type": "image_url", "image_url": { "url": "data:image/jpeg;base64,..." } },
       { "type": "image_url", "image_url": { "url": "data:image/jpeg;base64,..." } }
     ]}
   ]
@@ -40,7 +43,7 @@ Body:
 
 `reasoning_effort` is omitted when the setting is `none`.
 
-The client accepts string content or an array of text parts and returns the concatenated text. It also strips a trailing `[CLASS_TITLE: ...]` marker and exposes the title separately.
+The client accepts string content or an array of one text part plus one or more image parts and returns the concatenated text. It also strips a trailing `[CLASS_TITLE: ...]` marker and exposes the title separately.
 
 ## Transport security
 

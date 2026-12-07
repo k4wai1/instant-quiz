@@ -39,16 +39,16 @@ class MainActivity : AppCompatActivity() {
     private val cameraLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         val uri = cameraUri
         if (success && uri != null) {
-            viewModel.attachImage(ImageStore.saveUri(this, uri))
+            viewModel.addImage(ImageStore.saveUri(this, uri))
         }
         cameraFile?.delete()
         cameraFile = null
         cameraUri = null
     }
 
-    private val galleryLauncher = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) {
-            viewModel.attachImage(ImageStore.saveUri(this, uri))
+    private val galleryLauncher = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { uris ->
+        if (uris.isNotEmpty()) {
+            viewModel.addImages(uris.mapNotNull { uri -> ImageStore.saveUri(this, uri) })
         }
     }
 

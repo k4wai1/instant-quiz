@@ -4,6 +4,7 @@ package io.github.k4wai1.instantquiz.data
 data class AppSettings(
     val groqKey: String = "",
     val groqModel: String = "whisper-large-v3-turbo",
+    val groqBaseUrl: String = "https://api.groq.com/openai/v1",
     val llmBaseUrl: String = "https://api.deepseek.com/v1",
     val llmKey: String = "",
     val llmModel: String = "deepseek-chat",

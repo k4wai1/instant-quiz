@@ -8,13 +8,14 @@ import android.net.Uri
 import android.util.Base64
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.UUID
 
 object ImageStore {
 
     fun saveUri(context: Context, uri: Uri): File? {
         return try {
             val dir = File(context.filesDir, "images").apply { mkdirs() }
-            val target = File(dir, "img_${System.currentTimeMillis()}.jpg")
+            val target = File(dir, "img_${UUID.randomUUID()}.jpg")
             context.contentResolver.openInputStream(uri)?.use { input ->
                 target.outputStream().use { output -> input.copyTo(output) }
             }
@@ -27,7 +28,7 @@ object ImageStore {
     fun saveBitmap(context: Context, bitmap: Bitmap): File? {
         return try {
             val dir = File(context.filesDir, "images").apply { mkdirs() }
-            val target = File(dir, "img_${System.currentTimeMillis()}.jpg")
+            val target = File(dir, "img_${UUID.randomUUID()}.jpg")
             target.outputStream().use { output ->
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 85, output)
             }

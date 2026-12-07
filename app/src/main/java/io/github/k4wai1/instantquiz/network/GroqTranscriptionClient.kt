@@ -31,8 +31,9 @@ class GroqTranscriptionClient {
             .addFormDataPart("response_format", "json")
             .addFormDataPart("file", audio.name, audio.asRequestBody("audio/mp4".toMediaType()))
             .build()
+        val baseUrl = settings.groqBaseUrl.ifBlank { "https://api.groq.com/openai/v1" }
         val request = Request.Builder()
-            .url("https://api.groq.com/openai/v1/audio/transcriptions")
+            .url(baseUrl.trimEnd('/') + "/audio/transcriptions")
             .header("Authorization", "Bearer ${settings.groqKey}")
             .post(body)
             .build()

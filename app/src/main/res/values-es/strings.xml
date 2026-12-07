@@ -19,6 +19,7 @@
     <string name="back">Volver</string>
     <string name="groq_key">Clave API de Groq</string>
     <string name="groq_model">Modelo de Groq</string>
+    <string name="groq_base_url">URL base de Groq</string>
     <string name="llm_base_url">URL base del LLM</string>
     <string name="llm_key">Clave API del LLM</string>
     <string name="llm_model">Modelo del LLM</string>
@@ -48,7 +49,8 @@
     <string name="ok">OK</string>
     <string name="gallery">Galería</string>
     <string name="camera">Cámara</string>
-    <string name="image_attached">Imagen adjunta</string>
+    <string name="remove_image">Quitar imagen</string>
+    <string name="image_only_prompt">Analiza las imágenes adjuntas.</string>
     <string name="error_prefix">Error</string>
     <string name="credits_body">Instant Quiz es software libre publicado bajo la GNU General Public License v3.0.</string>
     <string name="empty_title">Nueva clase</string>

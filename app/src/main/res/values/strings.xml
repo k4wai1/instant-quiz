@@ -19,6 +19,7 @@
     <string name="back">Back</string>
     <string name="groq_key">Groq API key</string>
     <string name="groq_model">Groq model</string>
+    <string name="groq_base_url">Groq base URL</string>
     <string name="llm_base_url">LLM base URL</string>
     <string name="llm_key">LLM API key</string>
     <string name="llm_model">LLM model</string>
@@ -48,7 +49,8 @@
     <string name="ok">OK</string>
     <string name="gallery">Gallery</string>
     <string name="camera">Camera</string>
-    <string name="image_attached">Image attached</string>
+    <string name="remove_image">Remove image</string>
+    <string name="image_only_prompt">Analyze the attached images.</string>
     <string name="error_prefix">Error</string>
     <string name="credits_body">Instant Quiz is free software released under the GNU General Public License v3.0.</string>
     <string name="empty_title">New class</string>

@@ -15,6 +15,7 @@ class SettingsRepository(private val context: Context) {
     private object Keys {
         val GROQ_KEY = stringPreferencesKey("groq_key")
         val GROQ_MODEL = stringPreferencesKey("groq_model")
+        val GROQ_BASE_URL = stringPreferencesKey("groq_base_url")
         val LLM_BASE_URL = stringPreferencesKey("llm_base_url")
         val LLM_KEY = stringPreferencesKey("llm_key")
         val LLM_MODEL = stringPreferencesKey("llm_model")
@@ -27,6 +28,7 @@ class SettingsRepository(private val context: Context) {
         AppSettings(
             groqKey = prefs[Keys.GROQ_KEY] ?: "",
             groqModel = prefs[Keys.GROQ_MODEL] ?: "whisper-large-v3-turbo",
+            groqBaseUrl = prefs[Keys.GROQ_BASE_URL] ?: "https://api.groq.com/openai/v1",
             llmBaseUrl = prefs[Keys.LLM_BASE_URL] ?: "https://api.deepseek.com/v1",
             llmKey = prefs[Keys.LLM_KEY] ?: "",
             llmModel = prefs[Keys.LLM_MODEL] ?: "deepseek-chat",
@@ -40,6 +42,7 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { prefs ->
             prefs[Keys.GROQ_KEY] = settings.groqKey
             prefs[Keys.GROQ_MODEL] = settings.groqModel
+            prefs[Keys.GROQ_BASE_URL] = settings.groqBaseUrl
             prefs[Keys.LLM_BASE_URL] = settings.llmBaseUrl
             prefs[Keys.LLM_KEY] = settings.llmKey
             prefs[Keys.LLM_MODEL] = settings.llmModel

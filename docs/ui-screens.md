@@ -27,9 +27,9 @@ No decorative animations. Only list auto-scroll and standard Material ripples.
 
 - `QuizTopBar`: drawer, title, Settings, Credits.
 - `MessageList`: empty hint or `LazyColumn` of `MessageBubble`.
-- `MessageBubble`: transcript window label, image thumbnail, text, time and Copy for assistant messages.
+- `MessageBubble`: transcript window label, one or more image thumbnails, text, time and Copy for assistant messages.
 - `RecorderPanel`: recording indicator, buffer timer, 104 dp record ring with an 88 dp action button, and `1m`, `5m`, `10m`, `20m` pills.
-- `InputBar`: attach menu (camera or gallery), pending image chip, text field and send button.
+- `InputBar`: attach menu (camera or gallery), pending image thumbnails with individual remove buttons, text field and send button. The gallery picker accepts up to 10 images; images can be sent with or without text.
 
 Time pills are enabled when at least half of the requested window is buffered and no request is running.
 
@@ -46,7 +46,7 @@ Each row has rename and delete actions. Delete asks for confirmation. The curren
 
 `SettingsScreen` edits a local draft and saves it as a whole:
 
-- Groq key and model.
+- Groq key, model and base URL.
 - LLM base URL, key and model.
 - Reasoning effort chips.
 - Language chips.

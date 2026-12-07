@@ -14,7 +14,7 @@ import java.io.IOException
 data class ChatTurn(
     val role: String,
     val text: String,
-    val imageDataUrl: String? = null
+    val imageDataUrls: List<String> = emptyList()
 )
 
 data class LlmReply(
@@ -28,14 +28,16 @@ class DeepSeekChatClient {
         val messages = JSONArray()
         messages.put(JSONObject().put("role", "system").put("content", settings.systemPrompt))
         for (turn in history) {
-            if (turn.role == "user" && turn.imageDataUrl != null) {
+            if (turn.role == "user" && turn.imageDataUrls.isNotEmpty()) {
                 val content = JSONArray()
                 content.put(JSONObject().put("type", "text").put("text", turn.text))
-                content.put(
-                    JSONObject()
-                        .put("type", "image_url")
-                        .put("image_url", JSONObject().put("url", turn.imageDataUrl))
-                )
+                turn.imageDataUrls.forEach { url ->
+                    content.put(
+                        JSONObject()
+                            .put("type", "image_url")
+                            .put("image_url", JSONObject().put("url", url))
+                    )
+                }
                 messages.put(JSONObject().put("role", turn.role).put("content", content))
             } else {
                 messages.put(JSONObject().put("role", turn.role).put("content", turn.text))

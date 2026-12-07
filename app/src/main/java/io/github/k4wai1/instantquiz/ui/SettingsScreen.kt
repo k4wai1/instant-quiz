@@ -72,6 +72,11 @@ fun SettingsScreen(
                 value = draft.groqModel,
                 onValueChange = { draft = draft.copy(groqModel = it) }
             )
+            LabeledField(
+                label = stringResource(R.string.groq_base_url),
+                value = draft.groqBaseUrl,
+                onValueChange = { draft = draft.copy(groqBaseUrl = it) }
+            )
             Text(
                 text = "LLM · OpenAI-compatible",
                 color = Sky,

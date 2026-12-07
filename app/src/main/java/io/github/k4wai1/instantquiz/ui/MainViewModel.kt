@@ -37,7 +37,7 @@ data class UiState(
     val bufferMs: Long = 0L,
     val busy: Boolean = false,
     val status: String? = null,
-    val pendingImage: File? = null
+    val pendingImages: List<File> = emptyList()
 )
 
 private data class LiveState(
@@ -45,7 +45,7 @@ private data class LiveState(
     val bufferMs: Long,
     val busy: Boolean,
     val status: String?,
-    val image: File?
+    val images: List<File>
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,7 +58,7 @@ class MainViewModel(
     private val currentId = MutableStateFlow<String?>(null)
     private val busy = MutableStateFlow(false)
     private val status = MutableStateFlow<String?>(null)
-    private val pendingImage = MutableStateFlow<File?>(null)
+    private val pendingImages = MutableStateFlow<List<File>>(emptyList())
 
     private val messagesFlow = currentId.flatMapLatest { id ->
         if (id == null) flowOf(emptyList()) else dao.observeMessages(id)
@@ -69,9 +69,9 @@ class MainViewModel(
         container.audioController.bufferMs,
         busy,
         status,
-        pendingImage
-    ) { recording, buffer, isBusy, stat, image ->
-        LiveState(recording, buffer, isBusy, stat, image)
+        pendingImages
+    ) { recording, buffer, isBusy, stat, images ->
+        LiveState(recording, buffer, isBusy, stat, images)
     }
 
     val uiState: StateFlow<UiState> = combine(
@@ -90,7 +90,7 @@ class MainViewModel(
             bufferMs = live.bufferMs,
             busy = live.busy,
             status = live.status,
-            pendingImage = live.image
+            pendingImages = live.images
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
 
@@ -157,8 +157,24 @@ class MainViewModel(
         container.audioController.refresh()
     }
 
-    fun attachImage(file: File?) {
-        pendingImage.value = file
+    fun addImage(file: File?) {
+        if (file != null) {
+            pendingImages.value = pendingImages.value + file
+        }
+    }
+
+    fun addImages(files: List<File>) {
+        if (files.isNotEmpty()) {
+            pendingImages.value = pendingImages.value + files
+        }
+    }
+
+    fun removeImage(file: File) {
+        pendingImages.value = pendingImages.value - file
+    }
+
+    fun clearImages() {
+        pendingImages.value = emptyList()
     }
 
     fun clearStatus() {
@@ -200,8 +216,8 @@ class MainViewModel(
                     throw IllegalStateException(getApplication<Application>().getString(R.string.transcription_failed))
                 }
                 val sessionId = ensureSession()
-                val image = pendingImage.value
-                pendingImage.value = null
+                val images = pendingImages.value
+                pendingImages.value = emptyList()
                 val now = System.currentTimeMillis()
                 dao.insertMessage(
                     ChatMessageEntity(
@@ -210,7 +226,8 @@ class MainViewModel(
                         role = "user",
                         content = transcript,
                         audioWindowMinutes = minutes,
-                        imagePath = image?.absolutePath,
+                        imagePath = images.firstOrNull()?.absolutePath,
+                        imagePaths = images.map { it.absolutePath },
                         timestamp = now
                     )
                 )
@@ -226,7 +243,7 @@ class MainViewModel(
 
     fun sendText(text: String) {
         val clean = text.trim()
-        if (clean.isEmpty() || busy.value) return
+        if ((clean.isEmpty() && pendingImages.value.isEmpty()) || busy.value) return
         viewModelScope.launch {
             busy.value = true
             status.value = null
@@ -237,17 +254,19 @@ class MainViewModel(
                     return@launch
                 }
                 val sessionId = ensureSession()
-                val image = pendingImage.value
-                pendingImage.value = null
+                val images = pendingImages.value
+                pendingImages.value = emptyList()
+                val content = clean.ifBlank { getApplication<Application>().getString(R.string.image_only_prompt) }
                 val now = System.currentTimeMillis()
                 dao.insertMessage(
                     ChatMessageEntity(
                         id = UUID.randomUUID().toString(),
                         sessionId = sessionId,
                         role = "user",
-                        content = clean,
+                        content = content,
                         audioWindowMinutes = null,
-                        imagePath = image?.absolutePath,
+                        imagePath = images.firstOrNull()?.absolutePath,
+                        imagePaths = images.map { it.absolutePath },
                         timestamp = now
                     )
                 )
@@ -266,7 +285,8 @@ class MainViewModel(
             ChatTurn(
                 role = message.role,
                 text = message.content,
-                imageDataUrl = message.imagePath?.let { path -> ImageStore.toDataUrl(File(path)) }
+                imageDataUrls = message.imagePaths.ifEmpty { listOfNotNull(message.imagePath) }
+                    .mapNotNull { path -> ImageStore.toDataUrl(File(path)) }
             )
         }
         val reply = container.llmClient.ask(settings, history)

@@ -25,18 +25,18 @@
 
 ## State model
 
-`UiState` contains sessions, the current session, messages, settings, recording state, buffer duration, a busy flag, an optional error status and the pending image. Messages are observed with `flatMapLatest` on the selected chat id.
+`UiState` contains sessions, the current session, messages, settings, recording state, buffer duration, a busy flag, an optional error status and the pending images. Messages are observed with `flatMapLatest` on the selected chat id.
 
 ## Persistence
 
-Room database `instant_quiz.db`, version 1.
+Room database `instant_quiz.db`, version 2.
 
 - `chat_sessions(id, title, isTitleLocked, createdAt, updatedAt)`
-- `chat_messages(id, sessionId, role, content, audioWindowMinutes, imagePath, timestamp)`
+- `chat_messages(id, sessionId, role, content, audioWindowMinutes, imagePath, imagePaths, timestamp)`
 
-`chat_messages.sessionId` cascades on delete. The session list is sorted by `updatedAt`.
+`imagePaths` stores a JSON array of local image paths. `imagePath` remains for messages created before schema 2 and is read as a fallback. `chat_messages.sessionId` cascades on delete. The session list is sorted by `updatedAt`.
 
-Settings use a Preferences DataStore named `instant_quiz_settings` with keys for the Groq key/model, LLM base URL/key/model, reasoning effort, system prompt and language.
+Settings use a Preferences DataStore named `instant_quiz_settings` with keys for the Groq key/model/base URL, LLM base URL/key/model, reasoning effort, system prompt and language.
 
 ## Threading
 
