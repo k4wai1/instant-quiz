@@ -32,7 +32,7 @@ Instant Quiz es un asistente de Android ultraligero y de código abierto para pa
 
 ## Compilación
 
-Las compilaciones se ejecutan en GitHub Actions y se publican como artifacts del workflow, no como releases. Sube una rama o lanza el workflow manualmente y descarga el APK:
+Las compilaciones se ejecutan en GitHub Actions y se publican como artifacts del workflow. Sube una rama o lanza el workflow manualmente y descarga el APK. Los tags de versión (`v*`) además publican un GitHub Release con un APK debug y un APK release firmado con la clave debug del CI:
 
 ```bash
 gh run list --limit 1
