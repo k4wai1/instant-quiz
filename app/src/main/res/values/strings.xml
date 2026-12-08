@@ -35,6 +35,12 @@
     <string name="language_system">System</string>
     <string name="language_spanish">Español</string>
     <string name="language_english">English</string>
+    <string name="theme">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="clear_recording">Clear recording</string>
+    <string name="clear_recording_confirm">Delete all buffered audio?</string>
+    <string name="recording_cleared">Recording cleared</string>
     <string name="save">Save</string>
     <string name="saved">Saved</string>
     <string name="developer">Developer</string>

@@ -35,14 +35,22 @@ data class UiState(
     val settings: AppSettings = AppSettings(),
     val isRecording: Boolean = false,
     val bufferMs: Long = 0L,
+    val audioLevel: Float = 0f,
     val busy: Boolean = false,
     val status: String? = null,
     val pendingImages: List<File> = emptyList()
 )
 
+private data class AudioState(
+    val recording: Boolean,
+    val bufferMs: Long,
+    val level: Float
+)
+
 private data class LiveState(
     val recording: Boolean,
     val bufferMs: Long,
+    val level: Float,
     val busy: Boolean,
     val status: String?,
     val images: List<File>
@@ -64,14 +72,21 @@ class MainViewModel(
         if (id == null) flowOf(emptyList()) else dao.observeMessages(id)
     }
 
-    private val liveFlow = combine(
+    private val audioFlow = combine(
         container.audioController.isRecording,
         container.audioController.bufferMs,
+        container.audioController.level
+    ) { recording, buffer, level ->
+        AudioState(recording, buffer, level)
+    }
+
+    private val liveFlow = combine(
+        audioFlow,
         busy,
         status,
         pendingImages
-    ) { recording, buffer, isBusy, stat, images ->
-        LiveState(recording, buffer, isBusy, stat, images)
+    ) { audio, isBusy, stat, images ->
+        LiveState(audio.recording, audio.bufferMs, audio.level, isBusy, stat, images)
     }
 
     val uiState: StateFlow<UiState> = combine(
@@ -88,6 +103,7 @@ class MainViewModel(
             settings = settings,
             isRecording = live.recording,
             bufferMs = live.bufferMs,
+            audioLevel = live.level,
             busy = live.busy,
             status = live.status,
             pendingImages = live.images
@@ -155,6 +171,13 @@ class MainViewModel(
 
     fun refreshBuffer() {
         container.audioController.refresh()
+    }
+
+    fun clearRecording() {
+        viewModelScope.launch {
+            container.audioController.clear()
+            status.value = getApplication<Application>().getString(R.string.recording_cleared)
+        }
     }
 
     fun addImage(file: File?) {

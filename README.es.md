@@ -17,11 +17,11 @@ Instant Quiz es un asistente de Android ultraligero y de código abierto para pa
 ## Características
 
 - **Buffer circular de 20 minutos:** un servicio en primer plano graba PCM mono a 16 kHz en bloques rotativos de 60 segundos y exporta clips `.m4a` de 64 kbps bajo demanda.
-- **Intervención en un toque:** pulsa `1m`, `5m`, `10m` o `20m` para transcribir esa ventana y recibir tres opciones breves: duda natural, caso práctico y aporte conectado.
+- **Intervención en un toque:** pulsa `1m`, `5m`, `10m` o `20m` para transcribir esa ventana y recibir tres opciones breves: duda natural, caso práctico y aporte conectado. Una onda compacta en vivo muestra el nivel de audio y acompaña a un botón de grabación pequeño, con una acción confirmada para borrar la grabación.
 - **Contexto visual:** adjunta una foto desde la cámara del sistema o la galería; la imagen se comprime y se envía con el siguiente mensaje.
 - **Chats persistentes por clase:** lista compacta con títulos actualizados automáticamente y fechas localizadas (`Lunes, 07/12/2026` en español, `Monday, 12/07/2026` en inglés).
-- **Control total:** configura las claves de Groq y del LLM, la URL base, el modelo, el `reasoning_effort`, edita o restaura el system prompt y cambia el idioma de la interfaz.
-- **Interfaz Dark Pastel Neon:** paleta oscura inspirada en Catppuccin, sin animaciones pesadas y compilación release optimizada con R8.
+- **Control total:** configura las claves de Groq y del LLM, la URL base, el modelo, el proxy HTTP opcional de Groq, el `reasoning_effort`, edita o restaura el system prompt, cambia el idioma de la interfaz y elige el tema.
+- **Interfaz Dark Pastel Neon:** paleta oscura inspirada en Catppuccin por defecto con un tema claro opcional, sin animaciones pesadas y compilación release optimizada con R8.
 - **Privacidad por diseño:** las claves se guardan en DataStore, el audio vive en la caché de la app y las imágenes en almacenamiento privado. Sin analíticas.
 
 ## Requisitos

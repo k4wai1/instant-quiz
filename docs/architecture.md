@@ -25,7 +25,7 @@
 
 ## State model
 
-`UiState` contains sessions, the current session, messages, settings, recording state, buffer duration, a busy flag, an optional error status and the pending images. Messages are observed with `flatMapLatest` on the selected chat id.
+`UiState` contains sessions, the current session, messages, settings, recording state, buffer duration, the current audio level, a busy flag, an optional error status and the pending images. Messages are observed with `flatMapLatest` on the selected chat id.
 
 ## Persistence
 
@@ -36,14 +36,14 @@ Room database `instant_quiz.db`, version 2.
 
 `imagePaths` stores a JSON array of local image paths. `imagePath` remains for messages created before schema 2 and is read as a fallback. `chat_messages.sessionId` cascades on delete. The session list is sorted by `updatedAt`.
 
-Settings use a Preferences DataStore named `instant_quiz_settings` with keys for the Groq key/model/base URL, the optional Groq proxy host/port/user/password, LLM base URL/key/model, reasoning effort, system prompt and language.
+Settings use a Preferences DataStore named `instant_quiz_settings` with keys for the Groq key/model/base URL, the optional Groq proxy host/port/user/password, LLM base URL/key/model, reasoning effort, system prompt, language and theme. The theme key defaults to `dark`; `light` selects the secondary palette.
 
 ## Threading
 
 - Room and DataStore use their own dispatchers.
 - Network calls and audio export run on `Dispatchers.IO`.
 - Compose collects state with `collectAsState` from the Compose runtime.
-- The capture service records on an IO coroutine scope and publishes `AudioRingBuffer.isRecording` and `bufferMs`.
+- The capture service records on an IO coroutine scope and publishes `AudioRingBuffer.isRecording`, `bufferMs` and `level`.
 
 ## Language and dates
 

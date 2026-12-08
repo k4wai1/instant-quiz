@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.sqrt
 
 class AudioCaptureService : Service() {
 
@@ -87,6 +88,7 @@ class AudioCaptureService : Service() {
             AudioFormat.ENCODING_PCM_16BIT
         )
         val bufferSize = maxOf(minBuffer, 8192)
+        val readSize = 2048
         val recorder = AudioRecord(
             MediaRecorder.AudioSource.MIC,
             AudioRingBuffer.SAMPLE_RATE,
@@ -99,10 +101,11 @@ class AudioCaptureService : Service() {
             return
         }
         val dir = AudioRingBuffer.audioDir(this)
-        val buffer = ByteArray(bufferSize)
+        val buffer = ByteArray(readSize)
         var written = 0L
         var chunkStart = System.currentTimeMillis()
         var lastRefresh = 0L
+        var smoothedLevel = 0f
         var output = FileOutputStream(File(dir, "chunk_$chunkStart.pcm"))
         try {
             recorder.startRecording()
@@ -125,6 +128,8 @@ class AudioCaptureService : Service() {
                         lastRefresh = now
                         AudioRingBuffer.refresh(this)
                     }
+                    smoothedLevel = computeLevel(buffer, read, smoothedLevel)
+                    AudioRingBuffer.level.value = smoothedLevel
                 }
             }
         } catch (_: Exception) {
@@ -140,6 +145,7 @@ class AudioCaptureService : Service() {
             }
             recorder.release()
             AudioRingBuffer.isRecording.value = false
+            AudioRingBuffer.level.value = 0f
             AudioRingBuffer.refresh(this)
             finishRecording()
         }
@@ -147,6 +153,7 @@ class AudioCaptureService : Service() {
 
     private fun finishRecording() {
         AudioRingBuffer.isRecording.value = false
+        AudioRingBuffer.level.value = 0f
         releaseWakeLock()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -200,7 +207,24 @@ class AudioCaptureService : Service() {
         scope.cancel()
         releaseWakeLock()
         AudioRingBuffer.isRecording.value = false
+        AudioRingBuffer.level.value = 0f
         super.onDestroy()
+    }
+
+    private fun computeLevel(buffer: ByteArray, length: Int, previous: Float): Float {
+        var sum = 0.0
+        var count = 0
+        var index = 0
+        while (index + 1 < length) {
+            val sample = ((buffer[index].toInt() and 0xFF) or (buffer[index + 1].toInt() shl 8)).toShort().toInt()
+            sum += sample.toDouble() * sample
+            count++
+            index += 2
+        }
+        if (count == 0) return previous * 0.85f
+        val rms = sqrt(sum / count) / 9000.0
+        val target = sqrt(rms.coerceIn(0.0, 1.0)).toFloat()
+        return if (target > previous) target else previous * 0.80f
     }
 
     companion object {

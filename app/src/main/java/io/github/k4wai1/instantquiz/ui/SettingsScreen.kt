@@ -163,6 +163,23 @@ fun SettingsScreen(
                 )
             }
             Text(
+                text = stringResource(R.string.theme),
+                color = TextSecondary,
+                fontSize = 12.sp
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChip(
+                    label = stringResource(R.string.theme_dark),
+                    selected = draft.theme == "dark",
+                    onClick = { draft = draft.copy(theme = "dark") }
+                )
+                ChoiceChip(
+                    label = stringResource(R.string.theme_light),
+                    selected = draft.theme == "light",
+                    onClick = { draft = draft.copy(theme = "light") }
+                )
+            }
+            Text(
                 text = stringResource(R.string.system_prompt),
                 color = TextSecondary,
                 fontSize = 12.sp

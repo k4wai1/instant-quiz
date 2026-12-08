@@ -12,7 +12,7 @@
 - **Zero bloat:** manual dependency container (`AppContainer`), no Hilt/Dagger, no Retrofit, no Moshi, no Lottie, no decorative animation libraries.
 - **Stack:**
   - Kotlin 1.9.24 + Coroutines.
-  - Jetpack Compose + Material 3, dark theme only.
+  - Jetpack Compose + Material 3, dark theme by default with an optional light palette.
   - OkHttp 4 + `org.json` for REST calls.
   - Room (SQLite) for chats and messages.
   - DataStore Preferences for settings.
@@ -33,13 +33,16 @@
 - **Primary text:** `#CDD6F4`
 - **Secondary text:** `#9399B2`
 
+The dark palette is the default. Settings offers an optional light palette as the secondary theme: background `#F3F3FA`, surface `#FFFFFF`, elevated surface `#E8E8F2`, outline `#D3D3E2`, deeper accent variants and primary text `#1E1E2A`.
+
 ## 4. Screens
 
 ### 4.1 Main session
 
 - Compact top bar: chat drawer button, current class title, Settings, Credits.
 - Message feed: transcriptions, text messages, image thumbnails and assistant answers with a Copy action.
-- Central record/stop button with a live buffer timer.
+- Compact live waveform with a small record/stop button and a live buffer timer.
+- Clear-recording action that stops capture if needed and discards the buffered audio after confirmation.
 - Time pills `1m`, `5m`, `10m`, `20m` that export the selected window, transcribe it and ask the LLM.
 - Input bar with a three-way context menu: system camera, gallery and text. Images are attached to the next message.
 - Processing indicator while transcription or the LLM request is running.
@@ -57,6 +60,7 @@
 - `reasoning_effort`: `none`, `low`, `medium`, `high`.
 - Editable system prompt with a Restore default action.
 - Language: System, Español, English.
+- Theme: Dark (default) or Light.
 
 ### 4.4 Credits
 
@@ -113,7 +117,7 @@
 | `imagePath` | TEXT NULL | local image path |
 | `timestamp` | INTEGER | epoch millis |
 
-Settings are stored with DataStore: Groq key/model, LLM base URL/key/model, reasoning effort, system prompt and language.
+Settings are stored with DataStore: Groq key/model/base URL, optional Groq HTTP proxy host/port/user/password, LLM base URL/key/model, reasoning effort, system prompt, language and theme.
 
 ## 8. Default system prompt
 

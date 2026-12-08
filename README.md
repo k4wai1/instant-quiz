@@ -17,11 +17,11 @@ Instant Quiz is an ultra-lightweight, open-source Android assistant for fast cla
 ## Features
 
 - **20-minute circular audio buffer:** a foreground service records 16 kHz mono PCM in rotating 60-second chunks and exports 64 kbps `.m4a` clips on demand.
-- **One-tap intervention:** press `1m`, `5m`, `10m` or `20m` to transcribe that window and get three concise options: a natural doubt, a practical case and a connected contribution.
+- **One-tap intervention:** press `1m`, `5m`, `10m` or `20m` to transcribe that window and get three concise options: a natural doubt, a practical case and a connected contribution. A compact live waveform drives a small record button and a confirmed clear-recording action.
 - **Visual context:** attach a photo from the system camera or the gallery; images are compressed and sent with the next message.
 - **Persistent class chats:** compact chat list with auto-updated class titles and locale-aware dates (`Monday, 12/07/2026` in English, `Lunes, 07/12/2026` in Spanish).
-- **Full control:** configure Groq and LLM keys, base URL, model, `reasoning_effort`, edit or restore the system prompt, and switch the interface language.
-- **Dark Pastel Neon UI:** Catppuccin-inspired dark palette, no heavy animations, R8-shrunk release build.
+- **Full control:** configure Groq and LLM keys, base URL, model, optional Groq HTTP proxy, `reasoning_effort`, edit or restore the system prompt, switch the interface language and choose the theme.
+- **Dark Pastel Neon UI:** Catppuccin-inspired dark palette by default with an optional light theme, no heavy animations, R8-shrunk release build.
 - **Private by design:** keys stay in DataStore, audio lives in the app cache and images stay in app-private storage. No analytics.
 
 ## Requirements

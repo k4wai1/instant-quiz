@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -73,6 +74,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -105,6 +110,8 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.sin
 
 private const val SCREEN_MAIN = "main"
 private const val SCREEN_SETTINGS = "settings"
@@ -164,6 +171,7 @@ fun InstantQuizRoot(
                 onCredits = { screen = SCREEN_CREDITS },
                 onRecordToggle = onRecordToggle,
                 onWindow = viewModel::transcribe,
+                onClearBuffer = viewModel::clearRecording,
                 onCamera = onCamera,
                 onGallery = onGallery,
                 onRemoveImage = viewModel::removeImage,
@@ -191,6 +199,7 @@ private fun MainScaffold(
     onCredits: () -> Unit,
     onRecordToggle: () -> Unit,
     onWindow: (Int) -> Unit,
+    onClearBuffer: () -> Unit,
     onCamera: () -> Unit,
     onGallery: () -> Unit,
     onRemoveImage: (File) -> Unit,
@@ -220,7 +229,7 @@ private fun MainScaffold(
             ) {
                 MessageList(state.messages, state.settings.language)
             }
-            RecorderPanel(state, onRecordToggle, onWindow)
+            RecorderPanel(state, onRecordToggle, onWindow, onClearBuffer)
             InputBar(
                 pendingImages = state.pendingImages,
                 busy = state.busy,
@@ -424,13 +433,21 @@ private fun decodeSampled(path: String): android.graphics.Bitmap? {
     }
 }
 
+private const val WAVE_BARS = 40
+
 @Composable
-private fun RecorderPanel(state: UiState, onRecordToggle: () -> Unit, onWindow: (Int) -> Unit) {
+private fun RecorderPanel(
+    state: UiState,
+    onRecordToggle: () -> Unit,
+    onWindow: (Int) -> Unit,
+    onClearBuffer: () -> Unit
+) {
+    var confirmClear by remember { mutableStateOf(false) }
     Surface(color = QuizSurface) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -462,17 +479,32 @@ private fun RecorderPanel(state: UiState, onRecordToggle: () -> Unit, onWindow: 
                     )
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Box(contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier
-                        .size(104.dp)
-                        .clip(CircleShape)
-                        .border(2.dp, if (state.isRecording) Rose else Lavender, CircleShape)
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Waveform(
+                    level = state.audioLevel,
+                    active = state.isRecording,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(40.dp)
                 )
+                Spacer(Modifier.size(8.dp))
+                IconButton(
+                    onClick = { confirmClear = true },
+                    enabled = state.bufferMs > 0 && !state.busy,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.clear_recording),
+                        tint = if (state.bufferMs > 0 && !state.busy) Rose.copy(alpha = 0.85f) else TextSecondary.copy(alpha = 0.35f),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+                Spacer(Modifier.size(4.dp))
                 Box(
                     modifier = Modifier
-                        .size(88.dp)
+                        .size(56.dp)
                         .clip(CircleShape)
                         .background(if (state.isRecording) Rose else Lavender)
                         .clickable { onRecordToggle() },
@@ -481,12 +513,12 @@ private fun RecorderPanel(state: UiState, onRecordToggle: () -> Unit, onWindow: 
                     Text(
                         text = stringResource(if (state.isRecording) R.string.stop else R.string.record),
                         color = Background,
-                        fontSize = 14.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(1, 5, 10, 20).forEach { minutes ->
                     val enabled = state.bufferMs >= minutes * 60_000L / 2 && !state.busy
@@ -505,6 +537,47 @@ private fun RecorderPanel(state: UiState, onRecordToggle: () -> Unit, onWindow: 
                     }
                 }
             }
+        }
+    }
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(R.string.clear_recording)) },
+            text = { Text(stringResource(R.string.clear_recording_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmClear = false
+                    onClearBuffer()
+                }) { Text(stringResource(R.string.ok), color = Rose) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun Waveform(level: Float, active: Boolean, modifier: Modifier = Modifier) {
+    var bars by remember { mutableStateOf(List(WAVE_BARS) { 0f }) }
+    LaunchedEffect(level, active) {
+        bars = bars.drop(1) + level.coerceIn(0f, 1f)
+    }
+    val brush = Brush.horizontalGradient(listOf(Lavender, Sky, Mint))
+    Canvas(modifier = modifier) {
+        val gap = size.width / (WAVE_BARS * 3f)
+        val barWidth = (size.width - gap * (WAVE_BARS - 1)) / WAVE_BARS
+        bars.forEachIndexed { index, value ->
+            val idle = 0.10f + 0.07f * abs(sin(index * 0.55f))
+            val amplitude = if (active) 0.08f + value * 0.92f else idle
+            val barHeight = (size.height * amplitude).coerceAtLeast(barWidth)
+            val x = index * (barWidth + gap)
+            drawRoundRect(
+                brush = brush,
+                topLeft = Offset(x, (size.height - barHeight) / 2f),
+                size = Size(barWidth, barHeight),
+                cornerRadius = CornerRadius(barWidth / 2f)
+            )
         }
     }
 }

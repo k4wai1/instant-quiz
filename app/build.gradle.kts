@@ -19,8 +19,8 @@ android {
         applicationId = "io.github.k4wai1.instantquiz"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
         vectorDrawables.useSupportLibrary = true
     }
 

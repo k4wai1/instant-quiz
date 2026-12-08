@@ -16,6 +16,7 @@ object AudioRingBuffer {
 
     val isRecording = MutableStateFlow(false)
     val bufferMs = MutableStateFlow(0L)
+    val level = MutableStateFlow(0f)
 
     fun audioDir(context: Context): File =
         File(context.cacheDir, "audio_ring").apply { mkdirs() }
@@ -45,5 +46,11 @@ object AudioRingBuffer {
                 file.delete()
             }
         }
+    }
+
+    fun clear(context: Context) {
+        chunks(context).forEach { it.delete() }
+        level.value = 0f
+        refresh(context)
     }
 }

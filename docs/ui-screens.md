@@ -2,22 +2,22 @@
 
 ## Theme
 
-Dark-only Material 3 theme in `ui/theme`.
+Material 3 theme with a dark palette by default and an optional light palette selected in Settings. Colors are provided through `LocalQuizPalette`, so both palettes expose the same token names.
 
-| Token | Value |
-| --- | --- |
-| Background | `#0D0E14` |
-| Surface | `#161822` |
-| Elevated surface | `#1D2030` |
-| Outline | `#262938` |
-| Lavender | `#CBA6F7` |
-| Sky | `#89DCEB` |
-| Mint | `#A6E3A1` |
-| Rose | `#F38BA8` |
-| Text primary | `#CDD6F4` |
-| Text secondary | `#9399B2` |
+| Token | Dark | Light |
+| --- | --- | --- |
+| Background | `#0D0E14` | `#F3F3FA` |
+| Surface | `#161822` | `#FFFFFF` |
+| Elevated surface | `#1D2030` | `#E8E8F2` |
+| Outline | `#262938` | `#D3D3E2` |
+| Lavender | `#CBA6F7` | `#7C4DDB` |
+| Sky | `#89DCEB` | `#0E7490` |
+| Mint | `#A6E3A1` | `#15803D` |
+| Rose | `#F38BA8` | `#BE123C` |
+| Text primary | `#CDD6F4` | `#1E1E2A` |
+| Text secondary | `#9399B2` | `#5E6076` |
 
-No decorative animations. Only list auto-scroll and standard Material ripples.
+Status and navigation bars follow the selected palette. The XML launch window has matching dark and light styles, and `MainActivity` applies the stored theme before `super.onCreate`, so the initial window follows the selected theme. No decorative animations. Only list auto-scroll, the live level waveform and standard Material ripples.
 
 ## Root navigation
 
@@ -28,7 +28,7 @@ No decorative animations. Only list auto-scroll and standard Material ripples.
 - `QuizTopBar`: drawer, title, Settings, Credits.
 - `MessageList`: empty hint or `LazyColumn` of `MessageBubble`.
 - `MessageBubble`: transcript window label, one or more image thumbnails, text, time and Copy for assistant messages.
-- `RecorderPanel`: recording indicator, buffer timer, 104 dp record ring with an 88 dp action button, and `1m`, `5m`, `10m`, `20m` pills.
+- `RecorderPanel`: recording indicator, buffer timer, compact 40 dp waveform fed by the live audio level, a 56 dp record/stop button, a confirmed clear-recording action and `1m`, `5m`, `10m`, `20m` pills. The compact row replaces the former 104 dp ring so the panel uses less vertical space.
 - `InputBar`: attach menu (camera or gallery), pending image thumbnails with individual remove buttons, text field and send button. The gallery picker accepts up to 10 images; images can be sent with or without text.
 
 Time pills are enabled when at least half of the requested window is buffered and no request is running.
@@ -51,9 +51,10 @@ Each row has rename and delete actions. Delete asks for confirmation. The curren
 - LLM base URL, key and model.
 - Reasoning effort chips.
 - Language chips.
+- Theme chips: Dark (default) and Light.
 - System prompt editor with Restore default.
 
-Saving applies the language immediately through `AppCompatDelegate`.
+Saving applies the language immediately through `AppCompatDelegate` and the theme immediately through the shared palette.
 
 ## Credits
 

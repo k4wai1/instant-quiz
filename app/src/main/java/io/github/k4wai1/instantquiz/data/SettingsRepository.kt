@@ -26,6 +26,7 @@ class SettingsRepository(private val context: Context) {
         val REASONING_EFFORT = stringPreferencesKey("reasoning_effort")
         val SYSTEM_PROMPT = stringPreferencesKey("system_prompt")
         val LANGUAGE = stringPreferencesKey("language")
+        val THEME = stringPreferencesKey("theme")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { prefs ->
@@ -42,7 +43,8 @@ class SettingsRepository(private val context: Context) {
             llmModel = prefs[Keys.LLM_MODEL] ?: "deepseek-chat",
             reasoningEffort = prefs[Keys.REASONING_EFFORT] ?: "low",
             systemPrompt = prefs[Keys.SYSTEM_PROMPT] ?: Defaults.SYSTEM_PROMPT,
-            language = prefs[Keys.LANGUAGE] ?: "system"
+            language = prefs[Keys.LANGUAGE] ?: "system",
+            theme = prefs[Keys.THEME] ?: "dark"
         )
     }
 
@@ -61,6 +63,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.REASONING_EFFORT] = settings.reasoningEffort
             prefs[Keys.SYSTEM_PROMPT] = settings.systemPrompt
             prefs[Keys.LANGUAGE] = settings.language
+            prefs[Keys.THEME] = settings.theme
         }
     }
 }

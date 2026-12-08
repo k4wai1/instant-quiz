@@ -14,7 +14,8 @@ data class AppSettings(
     val llmModel: String = "deepseek-chat",
     val reasoningEffort: String = "low",
     val systemPrompt: String = Defaults.SYSTEM_PROMPT,
-    val language: String = "system"
+    val language: String = "system",
+    val theme: String = "dark"
 )
 
 object Defaults {

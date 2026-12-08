@@ -11,12 +11,18 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.WindowCompat
 import io.github.k4wai1.instantquiz.ui.InstantQuizRoot
 import io.github.k4wai1.instantquiz.ui.MainViewModel
 import io.github.k4wai1.instantquiz.ui.theme.InstantQuizTheme
 import io.github.k4wai1.instantquiz.util.ImageStore
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import java.io.File
 
 class MainActivity : AppCompatActivity() {
@@ -53,6 +59,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val storedTheme = runBlocking {
+            runCatching {
+                (application as InstantQuizApp).container.settingsRepository.settings.first().theme
+            }.getOrDefault("dark")
+        }
+        if (storedTheme == "light") {
+            setTheme(R.style.Theme_InstantQuiz_Light)
+        }
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -60,7 +74,10 @@ class MainActivity : AppCompatActivity() {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
         setContent {
-            InstantQuizTheme {
+            val state by viewModel.uiState.collectAsState()
+            val lightTheme = state.settings.theme == "light"
+            SideEffect { applySystemBars(lightTheme) }
+            InstantQuizTheme(lightTheme = lightTheme) {
                 InstantQuizRoot(
                     viewModel = viewModel,
                     onRecordToggle = ::handleRecordToggle,
@@ -69,6 +86,15 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
+    }
+
+    private fun applySystemBars(light: Boolean) {
+        val color = if (light) 0xFFF3F3FA.toInt() else 0xFF0D0E14.toInt()
+        window.statusBarColor = color
+        window.navigationBarColor = color
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = light
+        controller.isAppearanceLightNavigationBars = light
     }
 
     override fun onResume() {

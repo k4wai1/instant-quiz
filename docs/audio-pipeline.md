@@ -10,7 +10,9 @@
 - Encoding: 16-bit PCM
 - Buffer: at least 8192 bytes
 
-The service publishes `AudioRingBuffer.isRecording` and `AudioRingBuffer.bufferMs`.
+The service publishes `AudioRingBuffer.isRecording`, `AudioRingBuffer.bufferMs` and `AudioRingBuffer.level`.
+
+`AudioRingBuffer.level` is a normalized 0..1 RMS value computed from the 16-bit samples in 2048-byte read blocks (~64 ms at 16 kHz mono) with attack/release smoothing, so the UI updates at roughly 15 Hz. The UI renders it as a compact waveform. The level resets to zero when capture stops.
 
 ## Ring buffer
 
@@ -23,6 +25,8 @@ Chunks are stored in `cacheDir/audio_ring/` as `chunk_<startEpochMs>.pcm`.
 - `AudioRingBuffer.refresh` recomputes the available duration from live file sizes, capped at 20 minutes.
 
 The buffer survives screen-off because capture runs in a foreground service with a partial `PowerManager` wake lock held only while recording. It does not survive a process kill.
+
+`AudioController.clear()` stops capture when needed, waits for the writer to close, then deletes every chunk, resets the level and recomputes the buffer duration. The `RecorderPanel` exposes this through a confirmed clear-recording action.
 
 ## Export
 
