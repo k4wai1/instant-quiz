@@ -4,6 +4,7 @@ package io.github.k4wai1.instantquiz.network
 import io.github.k4wai1.instantquiz.data.AppSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
@@ -12,6 +13,8 @@ import okhttp3.RequestBody.Companion.asRequestBody
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Proxy
 import java.util.concurrent.TimeUnit
 
 object Http {
@@ -23,6 +26,21 @@ object Http {
 }
 
 class GroqTranscriptionClient {
+
+    private fun clientFor(settings: AppSettings): OkHttpClient {
+        val host = settings.proxyHost.trim()
+        if (host.isEmpty() || settings.proxyPort <= 0) return Http.client
+        val builder = Http.client.newBuilder()
+            .proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress(host, settings.proxyPort)))
+        if (settings.proxyUser.isNotBlank()) {
+            builder.proxyAuthenticator { _, response ->
+                response.request.newBuilder()
+                    .header("Proxy-Authorization", Credentials.basic(settings.proxyUser, settings.proxyPassword))
+                    .build()
+            }
+        }
+        return builder.build()
+    }
 
     suspend fun transcribe(settings: AppSettings, audio: File): String = withContext(Dispatchers.IO) {
         val body = MultipartBody.Builder()
@@ -37,7 +55,7 @@ class GroqTranscriptionClient {
             .header("Authorization", "Bearer ${settings.groqKey}")
             .post(body)
             .build()
-        Http.client.newCall(request).execute().use { response ->
+        clientFor(settings).newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
                 throw IOException("Groq ${response.code}: ${raw.take(200)}")

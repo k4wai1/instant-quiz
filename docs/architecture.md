@@ -36,7 +36,7 @@ Room database `instant_quiz.db`, version 2.
 
 `imagePaths` stores a JSON array of local image paths. `imagePath` remains for messages created before schema 2 and is read as a fallback. `chat_messages.sessionId` cascades on delete. The session list is sorted by `updatedAt`.
 
-Settings use a Preferences DataStore named `instant_quiz_settings` with keys for the Groq key/model/base URL, LLM base URL/key/model, reasoning effort, system prompt and language.
+Settings use a Preferences DataStore named `instant_quiz_settings` with keys for the Groq key/model/base URL, the optional Groq proxy host/port/user/password, LLM base URL/key/model, reasoning effort, system prompt and language.
 
 ## Threading
 

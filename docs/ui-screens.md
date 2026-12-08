@@ -47,6 +47,7 @@ Each row has rename and delete actions. Delete asks for confirmation. The curren
 `SettingsScreen` edits a local draft and saves it as a whole:
 
 - Groq key, model and base URL.
+- Optional Groq HTTP proxy: host, port, user and password.
 - LLM base URL, key and model.
 - Reasoning effort chips.
 - Language chips.

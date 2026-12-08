@@ -78,6 +78,33 @@ fun SettingsScreen(
                 onValueChange = { draft = draft.copy(groqBaseUrl = it) }
             )
             Text(
+                text = stringResource(R.string.proxy_section),
+                color = Sky,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            LabeledField(
+                label = stringResource(R.string.proxy_host),
+                value = draft.proxyHost,
+                onValueChange = { draft = draft.copy(proxyHost = it) }
+            )
+            LabeledField(
+                label = stringResource(R.string.proxy_port),
+                value = if (draft.proxyPort > 0) draft.proxyPort.toString() else "",
+                onValueChange = { draft = draft.copy(proxyPort = it.filter { ch -> ch.isDigit() }.toIntOrNull() ?: 0) }
+            )
+            LabeledField(
+                label = stringResource(R.string.proxy_user),
+                value = draft.proxyUser,
+                onValueChange = { draft = draft.copy(proxyUser = it) }
+            )
+            LabeledField(
+                label = stringResource(R.string.proxy_password),
+                value = draft.proxyPassword,
+                onValueChange = { draft = draft.copy(proxyPassword = it) },
+                password = true
+            )
+            Text(
                 text = "LLM · OpenAI-compatible",
                 color = Sky,
                 fontSize = 12.sp,

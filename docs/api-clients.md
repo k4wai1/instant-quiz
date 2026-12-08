@@ -11,6 +11,8 @@ Authorization: Bearer <GROQ_KEY>
 
 The base URL defaults to `https://api.groq.com/openai/v1` and is editable in Settings. Point it to an OpenAI-compatible proxy or gateway when the official endpoint is unreachable or geo-blocked.
 
+The client also supports an optional HTTP CONNECT proxy configured in Settings (`proxyHost`, `proxyPort`, `proxyUser`, `proxyPassword`). When a host and port are set, OkHttp opens a CONNECT tunnel to the Groq host through the proxy, so TLS stays end-to-end and the Groq key is never exposed to the proxy. Basic proxy authentication is sent only after a `407` challenge.
+
 Fields:
 
 - `model`: default `whisper-large-v3-turbo`

@@ -20,6 +20,11 @@
     <string name="groq_key">Groq API key</string>
     <string name="groq_model">Groq model</string>
     <string name="groq_base_url">Groq base URL</string>
+    <string name="proxy_section">Proxy · Groq</string>
+    <string name="proxy_host">Proxy host</string>
+    <string name="proxy_port">Proxy port</string>
+    <string name="proxy_user">Proxy user</string>
+    <string name="proxy_password">Proxy password</string>
     <string name="llm_base_url">LLM base URL</string>
     <string name="llm_key">LLM API key</string>
     <string name="llm_model">LLM model</string>
