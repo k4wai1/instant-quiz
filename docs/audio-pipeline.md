@@ -35,7 +35,7 @@ The buffer survives screen-off because capture runs in a foreground service with
 1. Prunes stale chunks and lists live chunks sorted by start timestamp.
 2. Walks backwards from the newest chunk, collecting the last `minutes * 60 * 32000` bytes.
 3. Writes the selected segments to a temporary PCM file.
-4. Encodes to AAC-LC with `MediaCodec` and muxes to MP4 with `MediaMuxer`.
+4. Encodes to AAC-LC with `MediaCodec` and muxes to MP4 with `MediaMuxer`, skipping codec-config buffers so the first MP4 sample is real audio.
 5. Returns the `.m4a` file and deletes the temporary PCM.
 
 Encoder settings:

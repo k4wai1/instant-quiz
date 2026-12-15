@@ -113,7 +113,8 @@ object AudioWindowExporter {
                         }
                         outputIndex >= 0 -> {
                             val outputBuffer = codec.getOutputBuffer(outputIndex)
-                            if (info.size > 0 && muxerStarted && outputBuffer != null) {
+                            val isCodecConfig = (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0
+                            if (!isCodecConfig && info.size > 0 && muxerStarted && outputBuffer != null) {
                                 outputBuffer.position(info.offset)
                                 outputBuffer.limit(info.offset + info.size)
                                 muxer.writeSampleData(trackIndex, outputBuffer, info)
